@@ -1,0 +1,236 @@
+[
+    {
+        "id": "a2f4e58371f8b8ad",
+        "type": "tab",
+        "label": "Fluxo 1",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "d4bbd8feeed7be5f",
+        "type": "influxdb",
+        "hostname": "127.0.0.1",
+        "port": 8086,
+        "protocol": "http",
+        "database": "database",
+        "name": "",
+        "usetls": false,
+        "tls": "",
+        "influxdbVersion": "2.0",
+        "url": "https://us-east-1-1.aws.cloud2.influxdata.com",
+        "timeout": 10,
+        "rejectUnauthorized": true
+    },
+    {
+        "id": "c2391f88774d56bf",
+        "type": "mqtt-broker",
+        "name": "",
+        "broker": "broker.hivemq.com",
+        "port": 1883,
+        "clientid": "",
+        "autoConnect": true,
+        "usetls": false,
+        "protocolVersion": 4,
+        "keepalive": 60,
+        "cleansession": true,
+        "autoUnsubscribe": true,
+        "birthTopic": "",
+        "birthQos": "0",
+        "birthRetain": "false",
+        "birthPayload": "",
+        "birthMsg": {},
+        "closeTopic": "",
+        "closeQos": "0",
+        "closeRetain": "false",
+        "closePayload": "",
+        "closeMsg": {},
+        "willTopic": "",
+        "willQos": "0",
+        "willRetain": "false",
+        "willPayload": "",
+        "willMsg": {},
+        "userProps": "",
+        "sessionExpiry": ""
+    },
+    {
+        "id": "f67623d26b5372b0",
+        "type": "mqtt in",
+        "z": "a2f4e58371f8b8ad",
+        "name": "Dispositivo 1 - solo",
+        "topic": "upm/oic/irrigacao_bombas/sensores/solo",
+        "qos": "2",
+        "datatype": "json",
+        "broker": "c2391f88774d56bf",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 290,
+        "y": 260,
+        "wires": [
+            [
+                "05ebdab59803fd7b"
+            ]
+        ]
+    },
+    {
+        "id": "05ebdab59803fd7b",
+        "type": "function",
+        "z": "a2f4e58371f8b8ad",
+        "name": "Decidir e agregar",
+        "func": "// Dispositivos 1 (solo) e 2 (reservatório/vazão) publicam em tópicos separados.\n// Guardamos o último valor de cada grandeza e decidimos com o conjunto mais recente.\nlet dados = msg.payload;\nif (typeof dados === \"string\") {\n    try {\n        dados = JSON.parse(dados);\n    } catch (e) {\n        dados = {};\n    }\n}\ndados = dados || {};\n\nconst campos = [\"umidade_solo\", \"nivel_reservatorio\", \"vazao_lmin\"];\nconst ultimo = context.get(\"ultimo\") || {};\nconst recebidos = {};\nfor (const k of campos) {\n    const v = Number(dados[k]);\n    if (dados[k] !== undefined && !Number.isNaN(v)) {\n        ultimo[k] = v;\n        recebidos[k] = v;\n    }\n}\ncontext.set(\"ultimo\", ultimo);\n\nconst umidade = (\"umidade_solo\" in ultimo) ? ultimo.umidade_solo : NaN;\nconst nivel = (\"nivel_reservatorio\" in ultimo) ? ultimo.nivel_reservatorio : NaN;\nconst vazao = (\"vazao_lmin\" in ultimo) ? ultimo.vazao_lmin : NaN;\n\nconst anterior = context.get(\"estadoAtual\") || \"DESLIGAR\";\nlet comando = anterior;\nlet alerta = null;\n\n// 1. Bloqueio de segurança se o reservatório estiver baixo\nif (!Number.isNaN(nivel) && nivel < 15) {\n    comando = \"BLOQUEIO_SEGURANCA\";\n    alerta = `Alerta: reservatório em ${nivel}%. Bomba bloqueada para evitar trabalho a seco.`;\n}\n// 2. Controle da irrigação pela umidade do solo com histerese (liga < 30%, desliga >= 65%)\nelse if (!Number.isNaN(umidade) && umidade < 30 && comando !== \"BLOQUEIO_SEGURANCA\") {\n    comando = \"LIGAR\";\n}\nelse if (!Number.isNaN(umidade) && umidade >= 65) {\n    comando = \"DESLIGAR\";\n}\n\n// 3. Se tentar ligar sem vazão, bloqueia por falha hidráulica\nif (comando === \"LIGAR\" && !Number.isNaN(vazao) && vazao <= 0.5) {\n    comando = \"BLOQUEIO_SEGURANCA\";\n    alerta = `Alerta: bomba acionada com vazão crítica (${vazao} L/min). Verificar tubulação.`;\n}\n\n// Alerta somente na mudança de estado (evita mensagens repetidas a cada leitura)\nif (comando === anterior) {\n    alerta = null;\n}\n\ncontext.set(\"estadoAtual\", comando);\n\n// Saída 1: envia comando para o dispositivo atuador via MQTT\nconst msgComando = {\n    topic: \"upm/oic/irrigacao_bombas/atuadores/bomba_principal\",\n    payload: comando\n};\n\n// Saída 2: envia alerta apenas quando houver algo para avisar\nconst msgAlerta = alerta\n    ? { payload: { texto: alerta, comando, umidade, nivel, vazao } }\n    : null;\n\n// Saída 3: grava no InfluxDB apenas os campos recebidos nesta mensagem\nconst msgBanco = Object.keys(recebidos).length > 0\n    ? { measurement: \"telemetria_irrigacao\", payload: recebidos }\n    : null;\n\n// Saída 4: registra o estado da bomba no InfluxDB (0 = desligada, 1 = irrigando, 2 = bloqueio)\nconst codigoEstado = { \"DESLIGAR\": 0, \"LIGAR\": 1, \"BLOQUEIO_SEGURANCA\": 2 };\nconst msgEstado = {\n    measurement: \"estado_bomba\",\n    payload: { estado: codigoEstado[comando] }\n};\n\nreturn [msgComando, msgAlerta, msgBanco, msgEstado];",
+        "outputs": 4,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 600,
+        "y": 320,
+        "wires": [
+            [
+                "921cebb42a9571b0"
+            ],
+            [
+                "53e762f8824e8d82"
+            ],
+            [
+                "7bfab3e9b4b502a5"
+            ],
+            [
+                "7bfab3e9b4b502a5"
+            ]
+        ]
+    },
+    {
+        "id": "921cebb42a9571b0",
+        "type": "mqtt out",
+        "z": "a2f4e58371f8b8ad",
+        "name": "",
+        "topic": "",
+        "qos": "",
+        "retain": "",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "c2391f88774d56bf",
+        "x": 830,
+        "y": 260,
+        "wires": []
+    },
+    {
+        "id": "53e762f8824e8d82",
+        "type": "switch",
+        "z": "a2f4e58371f8b8ad",
+        "name": "",
+        "property": "payload",
+        "propertyType": "msg",
+        "rules": [
+            {
+                "t": "nnull"
+            }
+        ],
+        "checkall": "true",
+        "repair": false,
+        "outputs": 1,
+        "x": 830,
+        "y": 320,
+        "wires": [
+            [
+                "a7de71968fbea467"
+            ]
+        ]
+    },
+    {
+        "id": "b8eddd80b8ad3bd1",
+        "type": "http request",
+        "z": "a2f4e58371f8b8ad",
+        "name": "Enviar Alerta WhatsApp",
+        "method": "POST",
+        "ret": "obj",
+        "paytoqs": "ignore",
+        "url": "https://SEU_HOST.api.greenapi.com/waInstanceSEU_ID_INSTANCIA/sendMessage/SEU_TOKEN",
+        "tls": "",
+        "persist": false,
+        "proxy": "",
+        "insecureHTTPParser": false,
+        "authType": "",
+        "senderr": false,
+        "headers": [],
+        "x": 1210,
+        "y": 320,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "a7de71968fbea467",
+        "type": "function",
+        "z": "a2f4e58371f8b8ad",
+        "name": "function 2",
+        "func": "const destino = \"55XXXXXXXXXXX@c.us\"; // número do operador (anonimizado)\n\nconst textoMensagem =\n  typeof msg.payload === \"string\"\n    ? msg.payload\n    : (msg.payload && msg.payload.texto) || \"Alerta do sistema de irrigacao e bombas.\";\n\nmsg.headers = {\n  \"Content-Type\": \"application/json\"\n};\n\nmsg.payload = {\n  chatId: destino,\n  message: String(textoMensagem)\n};\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1000,
+        "y": 320,
+        "wires": [
+            [
+                "b8eddd80b8ad3bd1"
+            ]
+        ]
+    },
+    {
+        "id": "7bfab3e9b4b502a5",
+        "type": "influxdb out",
+        "z": "a2f4e58371f8b8ad",
+        "influxdb": "d4bbd8feeed7be5f",
+        "name": "",
+        "measurement": "",
+        "precision": "",
+        "retentionPolicy": "",
+        "database": "database",
+        "precisionV18FluxV20": "ms",
+        "retentionPolicyV18Flux": "",
+        "org": "College",
+        "bucket": "irrigacao_iot",
+        "x": 970,
+        "y": 380,
+        "wires": []
+    },
+    {
+        "id": "a99084bc27316bb7",
+        "type": "global-config",
+        "env": [],
+        "modules": {
+            "node-red-contrib-influxdb": "0.7.0"
+        }
+    },
+    {
+        "id": "e1c2d3a4b5f60718",
+        "type": "mqtt in",
+        "z": "a2f4e58371f8b8ad",
+        "name": "Dispositivo 2 - reservatório e vazão",
+        "topic": "upm/oic/irrigacao_bombas/sensores/reservatorio",
+        "qos": "2",
+        "datatype": "json",
+        "broker": "c2391f88774d56bf",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 330,
+        "y": 380,
+        "wires": [
+            [
+                "05ebdab59803fd7b"
+            ]
+        ]
+    }
+]
