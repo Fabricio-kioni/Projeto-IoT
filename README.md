@@ -8,6 +8,15 @@ Protótipo de IoT que aciona uma bomba hidráulica conforme a necessidade real d
 - **ODS:** 6 (Água Potável e Saneamento), **Meta 6.4**: aumentar a eficiência do uso da água em todos os setores.
 - **Vídeo de demonstração:** https://youtu.be/86fImkFW8Bs
 
+## Motivação
+A água é um recurso finito e a agricultura irrigada está entre os setores que mais a consomem, como discutimos no artigo. Em muitas hortas, estufas e jardins, a irrigação ainda segue horários fixos ou o palpite de quem a opera, e não a necessidade real do solo. O resultado é água a mais, que escorre e se perde, ou água a menos quando ninguém está por perto.
+
+A bomba que alimenta o sistema também merece atenção. Ela é um equipamento caro e sensível: funcionar com o reservatório vazio (trabalho a seco) ou com a tubulação entupida ou rompida pode danificar o motor e, em caso de vazamento, esvaziar o reservatório sem que ninguém perceba.
+
+Este projeto parte da ideia de que esses dois problemas podem ser tratados com os mesmos dados: **irrigar apenas quando o solo pede e proteger a bomba quando algo dá errado**. Três grandezas simples (umidade do solo, nível do reservatório e vazão), uma regra de decisão com histerese e um alerta ao operador bastam para montar uma solução de baixo custo, com hardware e software livres, ao alcance de pequenos produtores, escolas e hortas urbanas.
+
+A arquitetura é modular de propósito. Campo, reservatório e bomba ficam em lugares diferentes numa instalação real, então cada um foi representado por um dispositivo próprio. Assim, qualquer parte pode ser trocada ou ampliada (por exemplo, por sensores industriais ou comunicação LoRa em propriedades maiores) sem refazer o resto. O histórico guardado em séries temporais e os painéis do Grafana permitem acompanhar, em vez de apenas supor, se a água está sendo usada com eficiência, o que ancora o trabalho na Meta 6.4 do ODS 6.
+
 ## Problema e solução
 A irrigação sem automação e o funcionamento de bombas sem proteção causam desperdício de água e danos ao equipamento. O protótipo:
 
