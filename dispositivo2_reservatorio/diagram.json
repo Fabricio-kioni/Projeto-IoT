@@ -1,0 +1,101 @@
+{
+  "version": 1,
+  "editor": "wokwi",
+  "dependencies": {},
+  "author": "UPM - Dispositivo 2 (reservatorio e vazao)",
+  "parts": [
+    {
+      "type": "board-esp32-devkit-c-v4",
+      "id": "esp",
+      "top": 0,
+      "left": 0,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-potentiometer",
+      "id": "pot_vazao",
+      "top": -97.3,
+      "left": 143.8,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-hc-sr04",
+      "id": "ultra",
+      "top": -113.7,
+      "left": -167.3,
+      "attrs": {
+        "distance": "50"
+      }
+    }
+  ],
+  "connections": [
+    [
+      "esp:TX",
+      "$serialMonitor:RX",
+      "",
+      []
+    ],
+    [
+      "esp:RX",
+      "$serialMonitor:TX",
+      "",
+      []
+    ],
+    [
+      "pot_vazao:VCC",
+      "esp:3V3",
+      "red",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "pot_vazao:GND",
+      "esp:GND.1",
+      "black",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "pot_vazao:SIG",
+      "esp:35",
+      "blue",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "ultra:VCC",
+      "esp:5V",
+      "red",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "ultra:GND",
+      "esp:GND.1",
+      "black",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "ultra:TRIG",
+      "esp:5",
+      "orange",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "ultra:ECHO",
+      "esp:18",
+      "purple",
+      [
+        "v0"
+      ]
+    ]
+  ]
+}
