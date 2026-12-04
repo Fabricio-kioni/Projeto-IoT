@@ -22,7 +22,7 @@ A irrigação sem automação e o funcionamento de bombas sem proteção causam 
 
 1. mede a umidade do solo, o nível do reservatório e a vazão;
 2. liga a bomba se a umidade for **< 30%** e a desliga ao atingir **65%** (histerese);
-3. bloqueia a bomba se o nível do reservatório for **< 15%** ou se a vazão for **≤ 0,5 L/min** com a bomba ligada;
+3. bloqueia a bomba se o nível do reservatório for **< 15%** ou se a vazão for **≤ 0,5 L/min** com a bomba ligada. O bloqueio é liberado sozinho quando o nível volta a **25%** (histerese) ou quando a vazão se normaliza;
 4. envia alerta pelo WhatsApp, grava os dados no InfluxDB Cloud e exibe os painéis no Grafana.
 
 ## Arquitetura
