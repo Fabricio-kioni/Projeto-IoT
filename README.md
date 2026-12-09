@@ -6,7 +6,7 @@ Protótipo de IoT que aciona uma bomba hidráulica conforme a necessidade real d
 - **Autores:** Fabrício de Almeida Silva e Nicholas Lopes Pereira
 - **Professor:** Wallace Rodrigues de Santana
 - **ODS:** 6 (Água Potável e Saneamento), **Meta 6.4**: aumentar a eficiência do uso da água em todos os setores.
-- **Vídeo de demonstração:** [https://youtu.be/86fImkFW8Bs](https://youtu.be/GhBR0mroZJQ)
+- **Vídeo de demonstração:** https://youtu.be/86fImkFW8Bs
 
 ## Motivação
 A água é um recurso finito e a agricultura irrigada está entre os setores que mais a consomem, como discutimos no artigo. Em muitas hortas, estufas e jardins, a irrigação ainda segue horários fixos ou o palpite de quem a opera, e não a necessidade real do solo. O resultado é água a mais, que escorre e se perde, ou água a menos quando ninguém está por perto.
@@ -26,7 +26,7 @@ A irrigação sem automação e o funcionamento de bombas sem proteção causam 
 4. envia alerta pelo WhatsApp, grava os dados no InfluxDB Cloud e exibe os painéis no Grafana.
 
 ## Arquitetura
-![Topologia lógica](docs/topologia_logica.png)
+![Topologia lógica](docs/imagens/topologia_logica.png)
 
 | Elemento | Onde roda | FQDN | IP | Porta |
 |---|---|---|---|---|
@@ -55,6 +55,21 @@ Payloads: `{"umidade_solo":47.3}` e `{"nivel_reservatorio":82.1,"vazao_lmin":12.
    - `function 2`: o número do operador.
 4. **Grafana:** crie o data source InfluxDB (linguagem **Flux**, organização e bucket `irrigacao_iot`) e importe `grafana/dashboard_irrigacao.json`.
 
+## Imagens do projeto
+Capturas usadas no artigo.
+
+**Dispositivo 1 (campo): umidade do solo**
+![Dispositivo 1](docs/imagens/dispositivo1_solo_wokwi.png)
+
+**Dispositivo 2 (reservatório e linha hidráulica): nível e vazão**
+![Dispositivo 2](docs/imagens/dispositivo2_reservatorio_wokwi.png)
+
+**Dispositivo 3 (atuador): relé da bomba e LEDs de status**
+![Dispositivo 3](docs/imagens/dispositivo3_atuador_wokwi.png)
+
+**Dashboard gerencial no Grafana (seis painéis)**
+![Dashboard do Grafana](docs/imagens/dashboard_grafana.png)
+
 ## Dados no InfluxDB
 | Measurement | Campos |
 |---|---|
@@ -67,7 +82,8 @@ Tokens, identificadores de instância e números de telefone foram removidos des
 ## Estrutura
 ```
 README.md
-docs/topologia_logica.png
+docs/imagens/        topologia_logica.png, dispositivo1_solo_wokwi.png, dispositivo2_reservatorio_wokwi.png,
+                     dispositivo3_atuador_wokwi.png, dashboard_grafana.png
 dispositivo1_solo/        sketch.ino, diagram.json, libraries.txt
 dispositivo2_reservatorio/ sketch.ino, diagram.json, libraries.txt
 dispositivo3_atuador/     sketch.ino, diagram.json, libraries.txt
