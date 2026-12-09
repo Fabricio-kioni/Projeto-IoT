@@ -6,7 +6,7 @@ Protótipo de IoT que aciona uma bomba hidráulica conforme a necessidade real d
 - **Autores:** Fabrício de Almeida Silva e Nicholas Lopes Pereira
 - **Professor:** Wallace Rodrigues de Santana
 - **ODS:** 6 (Água Potável e Saneamento), **Meta 6.4**: aumentar a eficiência do uso da água em todos os setores.
-- **Vídeo de demonstração:** https://youtu.be/86fImkFW8Bs
+- **Vídeo de demonstração:** [https://youtu.be/86fImkFW8Bs](https://www.youtube.com/watch?v=GhBR0mroZJQ)
 
 ## Motivação
 A água é um recurso finito e a agricultura irrigada está entre os setores que mais a consomem, como discutimos no artigo. Em muitas hortas, estufas e jardins, a irrigação ainda segue horários fixos ou o palpite de quem a opera, e não a necessidade real do solo. O resultado é água a mais, que escorre e se perde, ou água a menos quando ninguém está por perto.
