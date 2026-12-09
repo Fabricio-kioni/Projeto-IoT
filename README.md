@@ -59,15 +59,19 @@ Payloads: `{"umidade_solo":47.3}` e `{"nivel_reservatorio":82.1,"vazao_lmin":12.
 Capturas usadas no artigo.
 
 **Dispositivo 1 (campo): umidade do solo**
+
 ![Dispositivo 1](docs/imagens/dispositivo1_solo_wokwi.png)
 
 **Dispositivo 2 (reservatório e linha hidráulica): nível e vazão**
+
 ![Dispositivo 2](docs/imagens/dispositivo2_reservatorio_wokwi.png)
 
 **Dispositivo 3 (atuador): relé da bomba e LEDs de status**
+
 ![Dispositivo 3](docs/imagens/dispositivo3_atuador_wokwi.png)
 
 **Dashboard gerencial no Grafana (seis painéis)**
+
 ![Dashboard do Grafana](docs/imagens/dashboard_grafana.png)
 
 ## Dados no InfluxDB
